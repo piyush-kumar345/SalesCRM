@@ -1,7 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SalesCRM.Domain.Entities;
 using SalesCRM.Domain.Enums;
@@ -18,6 +20,14 @@ public class DatabaseFoundationTests : IClassFixture<WebApplicationFactory<Progr
         _factory = factory.WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");
+            builder.ConfigureAppConfiguration((_, config) =>
+            {
+                config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["SkipStartupSeed"] = "true",
+                    ["Jwt:SigningKey"] = "TestOnlySigningKey_Minimum32BytesRequired_2026!"
+                });
+            });
         });
     }
 
@@ -67,24 +77,29 @@ public class DatabaseFoundationTests : IClassFixture<WebApplicationFactory<Progr
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
-        var role = new Role
+        var role = new Role($"TestRole_{Guid.NewGuid():N}")
         {
-            Name = $"TestRole_{Guid.NewGuid():N}",
             NormalizedName = $"TESTROLE_{Guid.NewGuid():N}"
         };
 
+        var managerEmail = $"manager_{Guid.NewGuid():N}@example.test";
         var manager = new ApplicationUser
         {
             FullName = "Test Manager",
-            Email = $"manager_{Guid.NewGuid():N}@example.test",
-            Role = role
+            Email = managerEmail,
+            NormalizedEmail = managerEmail.ToUpperInvariant(),
+            UserName = managerEmail,
+            NormalizedUserName = managerEmail.ToUpperInvariant()
         };
 
+        var agentEmail = $"agent_{Guid.NewGuid():N}@example.test";
         var agent = new ApplicationUser
         {
             FullName = "Test Agent",
-            Email = $"agent_{Guid.NewGuid():N}@example.test",
-            Role = role
+            Email = agentEmail,
+            NormalizedEmail = agentEmail.ToUpperInvariant(),
+            UserName = agentEmail,
+            NormalizedUserName = agentEmail.ToUpperInvariant()
         };
 
         var lead = new Lead
@@ -141,6 +156,9 @@ public class DatabaseFoundationTests : IClassFixture<WebApplicationFactory<Progr
 
         dbContext.Roles.Add(role);
         dbContext.Users.AddRange(manager, agent);
+        dbContext.UserRoles.AddRange(
+            new IdentityUserRole<Guid> { UserId = manager.Id, RoleId = role.Id },
+            new IdentityUserRole<Guid> { UserId = agent.Id, RoleId = role.Id });
         dbContext.Leads.Add(lead);
         dbContext.LeadAssignments.Add(assignment);
         dbContext.FollowUps.Add(followUp);
@@ -175,30 +193,37 @@ public class DatabaseFoundationTests : IClassFixture<WebApplicationFactory<Progr
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
-        var role = new Role
-        {
-            Name = $"RestrictRole_{Guid.NewGuid():N}",
-            NormalizedName = $"RESTRICTROLE_{Guid.NewGuid():N}"
-        };
-
+        var agentEmail = $"bound_{Guid.NewGuid():N}@example.test";
         var user = new ApplicationUser
         {
-            FullName = "Bound User",
-            Email = $"bound_{Guid.NewGuid():N}@example.test",
-            Role = role
+            FullName = "Bound Agent",
+            Email = agentEmail,
+            NormalizedEmail = agentEmail.ToUpperInvariant(),
+            UserName = agentEmail,
+            NormalizedUserName = agentEmail.ToUpperInvariant()
         };
 
-        dbContext.Roles.Add(role);
+        var lead = new Lead
+        {
+            FirstName = "Bound",
+            LastName = "Lead",
+            Email = $"boundlead_{Guid.NewGuid():N}@example.test",
+            AssignedAgent = user
+        };
+
         dbContext.Users.Add(user);
+        dbContext.Leads.Add(lead);
         await dbContext.SaveChangesAsync();
 
         // Clear tracked entities so SQL Server enforces the Restrict/NO ACTION FK constraint directly.
+        var concurrencyStamp = user.ConcurrencyStamp;
         dbContext.ChangeTracker.Clear();
-        dbContext.Roles.Remove(new Role
+        dbContext.Users.Remove(new ApplicationUser
         {
-            Id = role.Id,
-            Name = role.Name,
-            NormalizedName = role.NormalizedName
+            Id = user.Id,
+            FullName = user.FullName,
+            Email = user.Email,
+            ConcurrencyStamp = concurrencyStamp
         });
 
         await Assert.ThrowsAsync<DbUpdateException>(() => dbContext.SaveChangesAsync());

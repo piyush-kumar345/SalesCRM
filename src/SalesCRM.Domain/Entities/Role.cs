@@ -1,15 +1,23 @@
-using SalesCRM.Domain.Common;
+using Microsoft.AspNetCore.Identity;
 
 namespace SalesCRM.Domain.Entities;
 
 /// <summary>
-/// Represents a user role for database persistence (authentication is configured in a later phase).
+/// Represents an application role integrated with ASP.NET Core Identity.
 /// </summary>
-public class Role : AuditableEntity
+public class Role : IdentityRole<Guid>
 {
-    public required string Name { get; set; }
-    public required string NormalizedName { get; set; }
-    public string? Description { get; set; }
+    public Role()
+    {
+        Id = Guid.NewGuid();
+    }
 
-    public ICollection<ApplicationUser> Users { get; set; } = new List<ApplicationUser>();
+    public Role(string roleName) : base(roleName)
+    {
+        Id = Guid.NewGuid();
+    }
+
+    public string? Description { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
 }

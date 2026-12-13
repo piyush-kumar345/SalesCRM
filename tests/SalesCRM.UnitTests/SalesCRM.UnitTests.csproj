@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SalesCRM.Domain\SalesCRM.Domain.csproj" />
     <ProjectReference Include="..\..\src\SalesCRM.Application\SalesCRM.Application.csproj" />
+    <ProjectReference Include="..\..\src\SalesCRM.Infrastructure\SalesCRM.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

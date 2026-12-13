@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using SalesCRM.Application.Interfaces;
+using SalesCRM.Application.Services;
 
 namespace SalesCRM.Application;
 
@@ -9,7 +11,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Application services and validators will be registered in subsequent phases.
+        services.AddScoped<IResourceAuthorizationService, ResourceAuthorizationService>();
         return services;
     }
 }

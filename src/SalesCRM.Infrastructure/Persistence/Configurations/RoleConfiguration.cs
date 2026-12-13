@@ -14,11 +14,11 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
 
         builder.Property(r => r.Name)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(256);
 
         builder.Property(r => r.NormalizedName)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(256);
 
         builder.Property(r => r.Description)
             .HasMaxLength(250);
@@ -27,9 +27,6 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
             .IsRequired();
 
         builder.HasIndex(r => r.Name)
-            .IsUnique();
-
-        builder.HasIndex(r => r.NormalizedName)
             .IsUnique();
     }
 }

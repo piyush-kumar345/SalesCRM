@@ -33,8 +33,8 @@ public class DomainEntityTests
     [Fact]
     public void Entities_ShouldInitializeGuidKeysAndDefaults()
     {
-        var role = new Role { Name = RoleNames.SalesAgent, NormalizedName = "SALESAGENT" };
-        var user = new ApplicationUser { FullName = "Test Agent", Email = "agent@example.com", RoleId = role.Id };
+        var role = new Role(RoleNames.SalesAgent);
+        var user = new ApplicationUser { FullName = "Test Agent", Email = "agent@example.com" };
         var lead = new Lead { FirstName = "Jane", LastName = "Doe", Email = "jane@example.com" };
 
         Assert.NotEqual(Guid.Empty, role.Id);

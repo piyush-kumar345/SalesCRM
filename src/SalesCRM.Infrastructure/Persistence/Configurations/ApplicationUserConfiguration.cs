@@ -20,6 +20,15 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
             .IsRequired()
             .HasMaxLength(256);
 
+        builder.Property(u => u.NormalizedEmail)
+            .HasMaxLength(256);
+
+        builder.Property(u => u.UserName)
+            .HasMaxLength(256);
+
+        builder.Property(u => u.NormalizedUserName)
+            .HasMaxLength(256);
+
         builder.Property(u => u.PhoneNumber)
             .HasMaxLength(30);
 
@@ -33,12 +42,6 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
         builder.HasIndex(u => u.Email)
             .IsUnique();
 
-        builder.HasIndex(u => u.RoleId);
         builder.HasIndex(u => u.IsActive);
-
-        builder.HasOne(u => u.Role)
-            .WithMany(r => r.Users)
-            .HasForeignKey(u => u.RoleId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,19 +1,21 @@
-using SalesCRM.Domain.Common;
+using Microsoft.AspNetCore.Identity;
 
 namespace SalesCRM.Domain.Entities;
 
 /// <summary>
-/// Represents a system user (SuperAdmin, Manager, or SalesAgent) for persistence foundation.
+/// Represents a system user (SuperAdmin, Manager, or SalesAgent) integrated with ASP.NET Core Identity.
 /// </summary>
-public class ApplicationUser : AuditableEntity
+public class ApplicationUser : IdentityUser<Guid>
 {
-    public required string FullName { get; set; }
-    public required string Email { get; set; }
-    public string? PhoneNumber { get; set; }
-    public bool IsActive { get; set; } = true;
+    public ApplicationUser()
+    {
+        Id = Guid.NewGuid();
+    }
 
-    public Guid RoleId { get; set; }
-    public Role Role { get; set; } = null!;
+    public required string FullName { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
 
     public ICollection<Lead> AssignedLeads { get; set; } = new List<Lead>();
     public ICollection<Customer> AssignedCustomers { get; set; } = new List<Customer>();
@@ -23,4 +25,5 @@ public class ApplicationUser : AuditableEntity
     public ICollection<LeadAssignment> AssignmentsMade { get; set; } = new List<LeadAssignment>();
     public ICollection<LeadAssignment> PreviousAssignments { get; set; } = new List<LeadAssignment>();
     public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }
