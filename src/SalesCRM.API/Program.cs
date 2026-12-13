@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Register Clean Architecture layer dependencies
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 // Register API controllers and Swagger documentation
 builder.Services.AddControllers();
