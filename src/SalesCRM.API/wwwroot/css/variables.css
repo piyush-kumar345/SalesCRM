@@ -1,0 +1,66 @@
+:root {
+    /* Core Brand & Accent */
+    --crm-primary: #2563eb;
+    --crm-primary-hover: #1d4ed8;
+    --crm-primary-soft: #eff6ff;
+    --crm-primary-ring: rgba(37, 99, 235, 0.22);
+
+    /* Neutrals (Light Commercial SaaS Palette) */
+    --crm-bg-canvas: #f8fafc;
+    --crm-bg-surface: #ffffff;
+    --crm-bg-subtle: #f1f5f9;
+    --crm-border: #e2e8f0;
+    --crm-border-strong: #cbd5e1;
+
+    /* Sidebar */
+    --crm-sidebar-bg: #0f172a;
+    --crm-sidebar-hover: rgba(255, 255, 255, 0.08);
+    --crm-sidebar-active: rgba(37, 99, 235, 0.22);
+    --crm-sidebar-text: #cbd5e1;
+    --crm-sidebar-text-active: #ffffff;
+    --crm-sidebar-border: rgba(255, 255, 255, 0.08);
+    --crm-sidebar-width: 260px;
+    --crm-sidebar-collapsed-width: 76px;
+
+    /* Typography */
+    --crm-text-primary: #0f172a;
+    --crm-text-secondary: #475569;
+    --crm-text-muted: #64748b;
+    --crm-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Status & Role Badges */
+    --crm-success-bg: #ecfdf5;
+    --crm-success-text: #065f46;
+    --crm-warning-bg: #fffbeb;
+    --crm-warning-text: #92400e;
+    --crm-danger-bg: #fef2f2;
+    --crm-danger-text: #991b1b;
+
+    /* Layout & Elevation */
+    --crm-topbar-height: 64px;
+    --crm-radius-sm: 0.375rem;
+    --crm-radius-md: 0.625rem;
+    --crm-radius-lg: 0.875rem;
+    --crm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --crm-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+    --crm-transition: 160ms ease;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--crm-font-sans);
+    background-color: var(--crm-bg-canvas);
+    color: var(--crm-text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+    outline: 2px solid var(--crm-primary);
+    outline-offset: 2px;
+}

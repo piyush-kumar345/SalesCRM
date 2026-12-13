@@ -4,11 +4,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SalesCRM</title>
+    <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/css/variables.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
 </head>
 <body>
-    <main>
-        <h1>SalesCRM</h1>
-        <p>API host is running. Frontend modules will be implemented in a later phase.</p>
+    <main class="auth-entry-wrapper">
+        <div class="auth-entry-card">
+            <div class="d-inline-flex align-items-center justify-content-center auth-brand-mark mb-3">
+                <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+            </div>
+            <h1 class="h5 fw-bold mb-2">SalesCRM</h1>
+            <div id="entry-status-text">
+                <div class="spinner-border spinner-border-sm text-primary mb-2" role="status" aria-hidden="true"></div>
+                <p class="text-secondary small mb-0">Verifying your session...</p>
+            </div>
+            <div id="entry-error-box" class="alert alert-warning small mt-3 mb-3 d-none" role="alert"></div>
+            <noscript>
+                <p class="text-danger small mt-3 mb-0">JavaScript is required to run SalesCRM.</p>
+            </noscript>
+        </div>
     </main>
+
+    <script type="module" src="/js/entry.js"></script>
 </body>
 </html>

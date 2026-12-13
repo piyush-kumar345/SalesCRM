@@ -1,0 +1,203 @@
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+    background-color: var(--crm-bg-canvas);
+}
+
+.auth-shell {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    width: 100%;
+    min-height: 100vh;
+}
+
+.auth-brand-panel {
+    background-color: var(--crm-sidebar-bg);
+    color: #f8fafc;
+    padding: 3.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid var(--crm-border);
+}
+
+.auth-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.auth-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--crm-radius-md);
+    background-color: var(--crm-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.auth-brand-copy {
+    max-width: 460px;
+}
+
+.auth-brand-copy h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+}
+
+.auth-brand-copy p {
+    color: #cbd5e1;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.auth-feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.auth-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #e2e8f0;
+    font-size: 0.95rem;
+}
+
+.auth-feature-list i {
+    color: #60a5fa;
+    font-size: 1.1rem;
+}
+
+.auth-brand-footer {
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.auth-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    background-color: var(--crm-bg-surface);
+    border: 1px solid var(--crm-border);
+    border-radius: var(--crm-radius-lg);
+    box-shadow: var(--crm-shadow-md);
+    padding: 2.25rem;
+}
+
+.auth-mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--crm-text-primary);
+    margin-bottom: 1.5rem;
+}
+
+.auth-card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.375rem;
+}
+
+.auth-card-subtitle {
+    color: var(--crm-text-secondary);
+    font-size: 0.925rem;
+    margin-bottom: 1.75rem;
+}
+
+.auth-form-panel .form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--crm-text-primary);
+    margin-bottom: 0.4rem;
+}
+
+.auth-form-panel .form-control {
+    padding: 0.65rem 0.875rem;
+    border-color: var(--crm-border-strong);
+    border-radius: var(--crm-radius-sm);
+    font-size: 0.95rem;
+}
+
+.auth-form-panel .form-control:focus {
+    border-color: var(--crm-primary);
+    box-shadow: 0 0 0 3px var(--crm-primary-ring);
+}
+
+.password-toggle-btn {
+    border-color: var(--crm-border-strong);
+    color: var(--crm-text-secondary);
+    background-color: var(--crm-bg-surface);
+}
+
+.password-toggle-btn:hover,
+.password-toggle-btn:focus {
+    background-color: var(--crm-bg-subtle);
+    color: var(--crm-text-primary);
+    border-color: var(--crm-border-strong);
+}
+
+.btn-crm-primary {
+    background-color: var(--crm-primary);
+    border-color: var(--crm-primary);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.68rem 1rem;
+    border-radius: var(--crm-radius-sm);
+    transition: background-color var(--crm-transition), border-color var(--crm-transition);
+}
+
+.btn-crm-primary:hover,
+.btn-crm-primary:focus-visible {
+    background-color: var(--crm-primary-hover);
+    border-color: var(--crm-primary-hover);
+    color: #ffffff;
+}
+
+.btn-crm-primary:disabled {
+    opacity: 0.72;
+}
+
+.auth-entry-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.auth-entry-card {
+    background: var(--crm-bg-surface);
+    border: 1px solid var(--crm-border);
+    border-radius: var(--crm-radius-lg);
+    box-shadow: var(--crm-shadow-md);
+    padding: 2rem 2.5rem;
+    text-align: center;
+    max-width: 380px;
+    width: 100%;
+}

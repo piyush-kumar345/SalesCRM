@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — SalesCRM</title>
+    <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/css/variables.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+    <!-- Session Bootstrap Screen -->
+    <div id="dashboard-boot-screen" class="auth-entry-wrapper">
+        <div class="auth-entry-card">
+            <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+            <h1 class="h6 fw-bold mb-1">Loading SalesCRM Workspace</h1>
+            <p class="text-secondary small mb-0">Restoring authenticated session...</p>
+            <div id="dashboard-boot-error" class="alert alert-danger small mt-3 mb-0 d-none" role="alert">
+                <p id="dashboard-boot-error-text" class="mb-2"></p>
+                <a href="/login.html" class="btn btn-sm btn-outline-danger">Go to Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authenticated CRM Shell -->
+    <div id="crm-app" class="crm-app d-none">
+        <div id="sidebar-backdrop" class="crm-sidebar-backdrop" aria-hidden="true"></div>
+
+        <aside class="crm-sidebar" aria-label="Primary navigation">
+            <div class="crm-sidebar-header">
+                <a href="#/dashboard" class="crm-sidebar-brand">
+                    <span class="crm-sidebar-brand-icon">
+                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                    </span>
+                    <span class="crm-sidebar-brand-text">SalesCRM</span>
+                </a>
+                <button
+                    type="button"
+                    id="sidebar-mobile-close"
+                    class="btn btn-sm btn-outline-light crm-mobile-only-close"
+                    aria-label="Close navigation menu">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <nav class="crm-sidebar-nav" aria-label="Workspace modules">
+                <div class="crm-sidebar-section-title">Workspace</div>
+                <ul id="sidebar-nav-list" class="crm-nav-list"></ul>
+            </nav>
+
+            <div class="crm-sidebar-footer">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <span class="crm-sidebar-footer-text">Protected Session</span>
+            </div>
+        </aside>
+
+        <div class="crm-workspace">
+            <header class="crm-topbar">
+                <div class="crm-topbar-left">
+                    <button
+                        type="button"
+                        id="sidebar-toggle-btn"
+                        class="crm-sidebar-toggle-btn"
+                        aria-label="Toggle navigation sidebar"
+                        aria-expanded="true">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+
+                    <nav aria-label="Breadcrumb">
+                        <ol class="breadcrumb crm-breadcrumb">
+                            <li class="breadcrumb-item text-secondary">SalesCRM</li>
+                            <li id="breadcrumb-role" class="breadcrumb-item text-secondary">Workspace</li>
+                            <li id="breadcrumb-page" class="breadcrumb-item active fw-semibold" aria-current="page">Dashboard</li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <div class="crm-topbar-right">
+                    <span id="topbar-role-badge" class="crm-role-badge"></span>
+
+                    <div class="dropdown">
+                        <button
+                            type="button"
+                            class="crm-user-menu-btn dropdown-toggle"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="User account menu">
+                            <span id="topbar-user-avatar" class="crm-avatar">U</span>
+                            <span id="topbar-user-name" class="crm-user-name-label">User</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                            <li class="px-3 py-2 border-bottom">
+                                <div id="dropdown-user-name" class="fw-semibold small">User</div>
+                                <div id="dropdown-user-email" class="text-secondary small"></div>
+                            </li>
+                            <li>
+                                <a id="dropdown-profile-link" class="dropdown-item d-flex align-items-center gap-2 py-2" href="#/profile">
+                                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                    <span>My Profile</span>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1" /></li>
+                            <li>
+                                <button id="logout-btn" type="button" class="dropdown-item text-danger d-flex align-items-center gap-2 py-2">
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main class="crm-main">
+                <div id="view-loading" class="text-center py-5 d-none">
+                    <div class="spinner-border text-primary mb-2" role="status" aria-hidden="true"></div>
+                    <p class="text-secondary small mb-0">Loading view...</p>
+                </div>
+
+                <div id="view-error" class="alert alert-danger d-none" role="alert">
+                    <p id="view-error-message" class="mb-2"></p>
+                    <a href="#/dashboard" class="btn btn-sm btn-outline-danger">Reload Dashboard</a>
+                </div>
+
+                <div id="view-container" class="d-none"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

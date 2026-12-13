@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — SalesCRM</title>
+    <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/css/variables.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body class="auth-page">
+    <div class="auth-shell">
+        <aside class="auth-brand-panel" aria-label="SalesCRM overview">
+            <div>
+                <a href="/login.html" class="auth-brand-logo">
+                    <span class="auth-brand-mark">
+                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                    </span>
+                    <span>SalesCRM</span>
+                </a>
+            </div>
+
+            <div class="auth-brand-copy">
+                <h1>Structured revenue operations for modern sales teams.</h1>
+                <p>
+                    Manage incoming leads, team assignments, follow-up commitments, and customer
+                    conversions in one secure, role-aware workspace.
+                </p>
+                <ul class="auth-feature-list">
+                    <li>
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        <span>Role-based access for SuperAdmins, Managers, and Sales Agents</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                        <span>Clear lead ownership and accountable pipeline execution</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-lock" aria-hidden="true"></i>
+                        <span>Protected session handling with server-enforced authorization</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="auth-brand-footer">
+                SalesCRM Workspace
+            </div>
+        </aside>
+
+        <main class="auth-form-panel">
+            <section class="auth-card" aria-labelledby="login-heading">
+                <div class="auth-mobile-brand">
+                    <span class="auth-brand-mark">
+                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                    </span>
+                    <span>SalesCRM</span>
+                </div>
+
+                <h1 id="login-heading" class="auth-card-title">Sign in</h1>
+                <p class="auth-card-subtitle">Use your SalesCRM work email and password to continue.</p>
+
+                <div id="login-info-banner" class="alert alert-info small py-2 d-none" role="status"></div>
+                <div id="login-alert" class="alert alert-danger small py-2 d-none" role="alert"></div>
+
+                <form id="login-form" novalidate>
+                    <div class="mb-3">
+                        <label for="email-input" class="form-label">Work Email</label>
+                        <input
+                            type="email"
+                            id="email-input"
+                            name="email"
+                            class="form-control"
+                            placeholder="name@company.com"
+                            autocomplete="email"
+                            required />
+                        <div id="email-feedback" class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password-input" class="form-label">Password</label>
+                        <div class="input-group has-validation">
+                            <input
+                                type="password"
+                                id="password-input"
+                                name="password"
+                                class="form-control"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required />
+                            <button
+                                type="button"
+                                id="toggle-password-btn"
+                                class="btn password-toggle-btn"
+                                aria-label="Show password"
+                                aria-pressed="false">
+                                <i id="toggle-password-icon" class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                            <div id="password-feedback" class="invalid-feedback"></div>
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="login-submit-btn"
+                        class="btn btn-crm-primary w-100 d-inline-flex align-items-center justify-content-center gap-2">
+                        <span id="login-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        <span id="login-btn-label">Sign In</span>
+                    </button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="/js/login.js"></script>
+</body>
+</html>

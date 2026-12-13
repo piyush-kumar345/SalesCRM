@@ -20,7 +20,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IWebHostEnvi
         if (!isSwaggerDev)
         {
             headers["Content-Security-Policy"] =
-                "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
+                "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
         }
 
         await next(context);

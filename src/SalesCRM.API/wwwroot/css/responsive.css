@@ -1,0 +1,102 @@
+/* Laptop (1366px) */
+@media (max-width: 1366px) {
+    .auth-brand-panel {
+        padding: 2.75rem 3rem;
+    }
+
+    .crm-main {
+        padding: 1.5rem;
+    }
+}
+
+/* Tablet & Below (<= 991px) */
+@media (max-width: 991.98px) {
+    .auth-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand-panel {
+        display: none;
+    }
+
+    .auth-mobile-brand {
+        display: inline-flex;
+    }
+
+    .crm-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--crm-sidebar-width);
+        transform: translateX(-100%);
+        box-shadow: var(--crm-shadow-md);
+    }
+
+    .crm-app.sidebar-collapsed .crm-sidebar {
+        width: var(--crm-sidebar-width);
+    }
+
+    .crm-app.sidebar-mobile-open .crm-sidebar {
+        transform: translateX(0);
+    }
+
+    .crm-app.sidebar-mobile-open .crm-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.45);
+        z-index: 1035;
+    }
+
+    .crm-app.sidebar-collapsed .crm-sidebar-brand-text,
+    .crm-app.sidebar-collapsed .crm-nav-label,
+    .crm-app.sidebar-collapsed .crm-sidebar-section-title,
+    .crm-app.sidebar-collapsed .crm-sidebar-footer-text {
+        display: initial;
+    }
+
+    .crm-app.sidebar-collapsed .crm-nav-link {
+        justify-content: flex-start;
+        padding: 0.6rem 0.75rem;
+    }
+
+    .crm-mobile-only-close {
+        display: inline-flex;
+    }
+}
+
+/* Tablet Portrait (<= 768px) */
+@media (max-width: 768px) {
+    .crm-topbar {
+        padding: 0 1rem;
+    }
+
+    .crm-main {
+        padding: 1.15rem;
+    }
+
+    .crm-user-name-label {
+        display: none;
+    }
+}
+
+/* Mobile (<= 480px, including 375px) */
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .crm-breadcrumb {
+        display: none;
+    }
+
+    .crm-role-badge {
+        font-size: 0.72rem;
+        padding: 0.22rem 0.5rem;
+    }
+
+    .crm-hero-card {
+        padding: 1.25rem;
+    }
+}
