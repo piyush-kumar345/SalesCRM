@@ -204,6 +204,9 @@ namespace SalesCRM.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<Guid?>("ManagerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -242,6 +245,8 @@ namespace SalesCRM.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("IsActive");
 
+                    b.HasIndex("ManagerId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -250,7 +255,10 @@ namespace SalesCRM.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_ManagerId_NotSelf", "[ManagerId] IS NULL OR [ManagerId] <> [Id]");
+                        });
                 });
 
             modelBuilder.Entity("SalesCRM.Domain.Entities.AuditLog", b =>
@@ -696,6 +704,16 @@ namespace SalesCRM.Infrastructure.Persistence.Migrations
                     b.Navigation("PerformedByUser");
                 });
 
+            modelBuilder.Entity("SalesCRM.Domain.Entities.ApplicationUser", b =>
+                {
+                    b.HasOne("SalesCRM.Domain.Entities.ApplicationUser", "Manager")
+                        .WithMany("ManagedAgents")
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Manager");
+                });
+
             modelBuilder.Entity("SalesCRM.Domain.Entities.AuditLog", b =>
                 {
                     b.HasOne("SalesCRM.Domain.Entities.ApplicationUser", "User")
@@ -810,6 +828,8 @@ namespace SalesCRM.Infrastructure.Persistence.Migrations
                     b.Navigation("AssignmentsReceived");
 
                     b.Navigation("AuditLogs");
+
+                    b.Navigation("ManagedAgents");
 
                     b.Navigation("PerformedActivities");
 

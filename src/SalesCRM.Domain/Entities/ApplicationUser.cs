@@ -17,6 +17,13 @@ public class ApplicationUser : IdentityUser<Guid>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
+    /// <summary>
+    /// Optional manager reference for SalesAgent accounts (must reference an ApplicationUser in the Manager role).
+    /// </summary>
+    public Guid? ManagerId { get; set; }
+    public ApplicationUser? Manager { get; set; }
+    public ICollection<ApplicationUser> ManagedAgents { get; set; } = new List<ApplicationUser>();
+
     public ICollection<Lead> AssignedLeads { get; set; } = new List<Lead>();
     public ICollection<Customer> AssignedCustomers { get; set; } = new List<Customer>();
     public ICollection<FollowUp> AssignedFollowUps { get; set; } = new List<FollowUp>();

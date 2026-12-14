@@ -36,6 +36,8 @@ public class FrontendFoundationTests : IClassFixture<WebApplicationFactory<Progr
     [InlineData("/css/responsive.css")]
     [InlineData("/js/api.js")]
     [InlineData("/js/auth.js")]
+    [InlineData("/js/charts.js")]
+    [InlineData("/js/dashboardData.js")]
     [InlineData("/js/navigation.js")]
     [InlineData("/js/layout.js")]
     [InlineData("/js/router.js")]
@@ -48,6 +50,7 @@ public class FrontendFoundationTests : IClassFixture<WebApplicationFactory<Progr
     [InlineData("/lib/bootstrap/css/bootstrap.min.css")]
     [InlineData("/lib/bootstrap/js/bootstrap.bundle.min.js")]
     [InlineData("/lib/bootstrap-icons/font/bootstrap-icons.min.css")]
+    [InlineData("/lib/chartjs/chart.umd.js")]
     public async Task StaticFrontendAssets_ReturnOkWithStrictCsp(string path)
     {
         using var client = _factory.CreateClient();
@@ -64,6 +67,8 @@ public class FrontendFoundationTests : IClassFixture<WebApplicationFactory<Progr
     [Theory]
     [InlineData("/js/api.js")]
     [InlineData("/js/auth.js")]
+    [InlineData("/js/charts.js")]
+    [InlineData("/js/dashboardData.js")]
     [InlineData("/js/login.js")]
     [InlineData("/js/dashboard.js")]
     [InlineData("/js/entry.js")]

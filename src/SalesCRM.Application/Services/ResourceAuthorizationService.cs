@@ -4,20 +4,49 @@ using SalesCRM.Domain.Constants;
 namespace SalesCRM.Application.Services;
 
 /// <summary>
-/// Server-side foundation for checking agent-owned resource access and role-assignment privileges.
+/// Server-side authorization checks for agent-owned resources, manager team isolation, and role assignments.
 /// </summary>
-public sealed class ResourceAuthorizationService(ICurrentUserService currentUserService)
-    : IResourceAuthorizationService
+public sealed class ResourceAuthorizationService(
+    ICurrentUserService currentUserService,
+    IUserHierarchyReader userHierarchyReader) : IResourceAuthorizationService
 {
-    public bool CanAccessAssignedResource(Guid? assignedAgentId)
+    public bool CanAccessAssignedResource(Guid? assignedAgentId, Guid? assignedAgentManagerId)
     {
         if (!currentUserService.IsAuthenticated || currentUserService.UserId is null)
         {
             return false;
         }
 
-        if (currentUserService.IsInRole(RoleNames.SuperAdmin) ||
-            currentUserService.IsInRole(RoleNames.Manager))
+        if (currentUserService.IsInRole(RoleNames.SuperAdmin))
+        {
+            return true;
+        }
+
+        if (currentUserService.IsInRole(RoleNames.Manager))
+        {
+            return assignedAgentId.HasValue &&
+                   assignedAgentManagerId.HasValue &&
+                   assignedAgentManagerId.Value == currentUserService.UserId.Value;
+        }
+
+        if (currentUserService.IsInRole(RoleNames.SalesAgent))
+        {
+            return assignedAgentId.HasValue && assignedAgentId.Value == currentUserService.UserId.Value;
+        }
+
+        return false;
+    }
+
+    public async Task<bool> CanAccessAssignedResourceAsync(
+        Guid? assignedAgentId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId is null)
+        {
+            return false;
+        }
+
+        if (currentUserService.IsInRole(RoleNames.SuperAdmin))
         {
             return true;
         }
@@ -25,6 +54,20 @@ public sealed class ResourceAuthorizationService(ICurrentUserService currentUser
         if (currentUserService.IsInRole(RoleNames.SalesAgent))
         {
             return assignedAgentId.HasValue && assignedAgentId.Value == currentUserService.UserId.Value;
+        }
+
+        if (currentUserService.IsInRole(RoleNames.Manager))
+        {
+            if (!assignedAgentId.HasValue)
+            {
+                return false;
+            }
+
+            var agentManagerId = await userHierarchyReader.GetAssignedAgentManagerIdAsync(
+                assignedAgentId.Value,
+                cancellationToken);
+
+            return agentManagerId.HasValue && agentManagerId.Value == currentUserService.UserId.Value;
         }
 
         return false;
@@ -48,6 +91,28 @@ public sealed class ResourceAuthorizationService(ICurrentUserService currentUser
             return string.Equals(targetRoleName, RoleNames.SalesAgent, StringComparison.Ordinal);
         }
 
+        return false;
+    }
+
+    public bool CanAssignAgentToManager(Guid? targetManagerId)
+    {
+        if (!currentUserService.IsAuthenticated || currentUserService.UserId is null)
+        {
+            return false;
+        }
+
+        if (currentUserService.IsInRole(RoleNames.SuperAdmin))
+        {
+            return true;
+        }
+
+        if (currentUserService.IsInRole(RoleNames.Manager))
+        {
+            // A Manager may only assign a SalesAgent to their own team, never to another Manager.
+            return targetManagerId.HasValue && targetManagerId.Value == currentUserService.UserId.Value;
+        }
+
+        // SalesAgents can never modify their own or any other agent's ManagerId.
         return false;
     }
 }

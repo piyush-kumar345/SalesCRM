@@ -8,7 +8,12 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
 {
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
-        builder.ToTable("Users");
+        builder.ToTable("Users", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_Users_ManagerId_NotSelf",
+                "[ManagerId] IS NULL OR [ManagerId] <> [Id]");
+        });
 
         builder.HasKey(u => u.Id);
 
@@ -43,5 +48,11 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
             .IsUnique();
 
         builder.HasIndex(u => u.IsActive);
+        builder.HasIndex(u => u.ManagerId);
+
+        builder.HasOne(u => u.Manager)
+            .WithMany(m => m.ManagedAgents)
+            .HasForeignKey(u => u.ManagerId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

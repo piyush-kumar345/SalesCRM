@@ -6,70 +6,91 @@
                 Hello, <span data-user-display-name>Manager</span>
             </h1>
             <p class="crm-hero-subtitle">Manage your sales team and monitor operations.</p>
+            <p id="dashboard-last-updated" class="text-secondary small mt-2 mb-0"></p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <label for="dashboard-range-select" class="visually-hidden">Date range filter</label>
+            <select id="dashboard-range-select" class="form-select form-select-sm w-auto" aria-label="Dashboard date range">
+                <option value="last7Days">Last 7 days</option>
+                <option value="last30Days" selected>Last 30 days</option>
+                <option value="last90Days">Last 90 days</option>
+                <option value="currentYear">Current year</option>
+            </select>
+            <button type="button" id="dashboard-refresh-btn" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                <span>Refresh</span>
+            </button>
         </div>
     </div>
 </section>
 
-<section aria-label="Manager module shells">
-    <div class="row g-3">
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="crm-surface-card d-flex flex-column justify-content-between">
-                <div>
-                    <div class="crm-module-icon">
-                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+<div id="dashboard-data-loading" class="text-center py-4 d-none">
+    <div class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></div>
+    <span class="text-secondary small">Loading team metrics...</span>
+</div>
+
+<div id="dashboard-data-error" class="alert alert-danger small d-none" role="alert">
+    <span id="dashboard-data-error-text"></span>
+</div>
+
+<div id="dashboard-data-content" class="d-none">
+    <section aria-label="Team KPIs" class="mb-4">
+        <div id="kpi-grid" class="row g-3"></div>
+    </section>
+
+    <section class="crm-surface-card mb-4" aria-labelledby="mgr-perf-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 id="mgr-perf-heading" class="h6 fw-bold mb-0">Team Performance Summary</h2>
+            <span class="crm-status-pill">Lead Estimates</span>
+        </div>
+        <div id="sales-performance-body"></div>
+    </section>
+
+    <section class="row g-3 mb-4" aria-label="Team analytics charts">
+        <div class="col-12 col-lg-5">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">Team Lead Distribution</h2>
+                <div class="crm-chart-box">
+                    <canvas id="lead-distribution-chart" aria-label="Team lead status distribution chart" role="img"></canvas>
+                    <div id="lead-distribution-empty" class="crm-list-empty d-none">
+                        No team leads recorded in the selected date range.
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0">Sales Agents</h2>
-                        <span class="crm-status-pill">Upcoming</span>
-                    </div>
-                    <p class="text-secondary small mb-3">
-                        Manage your sales executive team and balance lead ownership across active agents.
-                    </p>
-                </div>
-                <div>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-route="sales-agents">Open Sales Agents Shell</button>
                 </div>
             </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="crm-surface-card d-flex flex-column justify-content-between">
-                <div>
-                    <div class="crm-module-icon">
-                        <i class="bi bi-funnel" aria-hidden="true"></i>
+        <div class="col-12 col-lg-7">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">Monthly Team Lead Trends</h2>
+                <div class="crm-chart-box">
+                    <canvas id="monthly-trends-chart" aria-label="Monthly team lead trends chart" role="img"></canvas>
+                    <div id="monthly-trends-empty" class="crm-list-empty d-none">
+                        No monthly team trends available for the selected date range.
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0">Leads &amp; Assignments</h2>
-                        <span class="crm-status-pill">Upcoming</span>
-                    </div>
-                    <p class="text-secondary small mb-3">
-                        Track incoming leads, assign agents, and monitor follow-ups and pipeline progression.
-                    </p>
                 </div>
-                <div>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-route="leads">Open Leads Shell</button>
-                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="crm-surface-card mb-4" aria-label="Team leaderboard">
+        <h2 class="h6 fw-bold mb-3">Assigned SalesAgent Performance</h2>
+        <div id="agent-leaderboard-container"></div>
+    </section>
+
+    <section class="row g-3" aria-label="Team follow-ups and activities">
+        <div class="col-12 col-xl-6">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">Pending &amp; Overdue Team Follow-ups</h2>
+                <div id="upcoming-followups-container"></div>
             </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="crm-surface-card d-flex flex-column justify-content-between">
-                <div>
-                    <div class="crm-module-icon">
-                        <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0">Team Performance Reports</h2>
-                        <span class="crm-status-pill">Upcoming</span>
-                    </div>
-                    <p class="text-secondary small mb-3">
-                        Inspect conversion outcomes, team activities, and customer growth metrics once enabled.
-                    </p>
-                </div>
-                <div>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-route="reports">Open Reports Shell</button>
-                </div>
+        <div class="col-12 col-xl-6">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">Recent Team Activities</h2>
+                <div id="recent-activities-container"></div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+</div>

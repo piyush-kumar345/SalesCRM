@@ -22,15 +22,22 @@ public sealed class AuthRateLimitingOptions
 
     [Range(1, 3600)]
     public int RefreshWindowSeconds { get; set; } = 60;
+
+    [Range(1, 5000)]
+    public int DashboardPermitLimit { get; set; } = 60;
+
+    [Range(1, 3600)]
+    public int DashboardWindowSeconds { get; set; } = 60;
 }
 
 /// <summary>
-/// Configures fixed-window rate limiting on authentication endpoints partitioned strictly by connection remote IP.
+/// Configures fixed-window rate limiting on authentication and dashboard endpoints partitioned strictly by connection remote IP.
 /// </summary>
 public static class RateLimitingExtensions
 {
     public const string LoginPolicy = "auth-login";
     public const string RefreshPolicy = "auth-refresh";
+    public const string DashboardPolicy = "dashboard-read";
 
     public static IServiceCollection AddAuthRateLimiting(
         this IServiceCollection services,
@@ -93,6 +100,27 @@ public static class RateLimitingExtensions
                     {
                         PermitLimit = settings.RefreshPermitLimit,
                         Window = TimeSpan.FromSeconds(settings.RefreshWindowSeconds),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    });
+            });
+
+            limiterOptions.AddPolicy(DashboardPolicy, httpContext =>
+            {
+                var settings = httpContext.RequestServices
+                    .GetRequiredService<IOptions<AuthRateLimitingOptions>>().Value;
+
+                var userKey = httpContext.User?.FindFirst("sub")?.Value;
+                var partitionKey = !string.IsNullOrWhiteSpace(userKey)
+                    ? $"user:{userKey}"
+                    : GetPartitionKey(httpContext);
+
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: partitionKey,
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = settings.DashboardPermitLimit,
+                        Window = TimeSpan.FromSeconds(settings.DashboardWindowSeconds),
                         QueueLimit = 0,
                         AutoReplenishment = true
                     });

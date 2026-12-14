@@ -6,70 +6,86 @@
                 Hello, <span data-user-display-name>Administrator</span>
             </h1>
             <p class="crm-hero-subtitle">Welcome to your SalesCRM administration dashboard.</p>
+            <p id="dashboard-last-updated" class="text-secondary small mt-2 mb-0"></p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <label for="dashboard-range-select" class="visually-hidden">Date range filter</label>
+            <select id="dashboard-range-select" class="form-select form-select-sm w-auto" aria-label="Dashboard date range">
+                <option value="last7Days">Last 7 days</option>
+                <option value="last30Days" selected>Last 30 days</option>
+                <option value="last90Days">Last 90 days</option>
+                <option value="currentYear">Current year</option>
+            </select>
+            <button type="button" id="dashboard-refresh-btn" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                <span>Refresh</span>
+            </button>
         </div>
     </div>
 </section>
 
-<section aria-label="Administrative module shells">
-    <div class="row g-3">
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="crm-surface-card d-flex flex-column justify-content-between">
-                <div>
-                    <div class="crm-module-icon">
-                        <i class="bi bi-people" aria-hidden="true"></i>
+<div id="dashboard-data-loading" class="text-center py-4 d-none">
+    <div class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></div>
+    <span class="text-secondary small">Loading system metrics...</span>
+</div>
+
+<div id="dashboard-data-error" class="alert alert-danger small d-none" role="alert">
+    <span id="dashboard-data-error-text"></span>
+</div>
+
+<div id="dashboard-data-content" class="d-none">
+    <section aria-label="System KPIs" class="mb-4">
+        <div id="kpi-grid" class="row g-3"></div>
+    </section>
+
+    <section class="crm-surface-card mb-4" aria-labelledby="sa-perf-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 id="sa-perf-heading" class="h6 fw-bold mb-0">Sales Performance Overview</h2>
+            <span class="crm-status-pill">Lead Estimates</span>
+        </div>
+        <div id="sales-performance-body"></div>
+    </section>
+
+    <section class="row g-3 mb-4" aria-label="System analytics charts">
+        <div class="col-12 col-lg-5">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">Lead Status Distribution</h2>
+                <div class="crm-chart-box">
+                    <canvas id="lead-distribution-chart" aria-label="Lead status distribution chart" role="img"></canvas>
+                    <div id="lead-distribution-empty" class="crm-list-empty d-none">
+                        No leads recorded in the selected date range.
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0">User &amp; Role Governance</h2>
-                        <span class="crm-status-pill">Upcoming</span>
-                    </div>
-                    <p class="text-secondary small mb-3">
-                        Provision Manager and SalesAgent accounts, review active status, and enforce role boundaries.
-                    </p>
-                </div>
-                <div>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-route="users">Open Users Shell</button>
                 </div>
             </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="crm-surface-card d-flex flex-column justify-content-between">
-                <div>
-                    <div class="crm-module-icon">
-                        <i class="bi bi-funnel" aria-hidden="true"></i>
+        <div class="col-12 col-lg-7">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">Monthly Lead Creation Trends</h2>
+                <div class="crm-chart-box">
+                    <canvas id="monthly-trends-chart" aria-label="Monthly lead creation trends chart" role="img"></canvas>
+                    <div id="monthly-trends-empty" class="crm-list-empty d-none">
+                        No monthly lead trends available for the selected date range.
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0">Leads &amp; Pipeline Oversight</h2>
-                        <span class="crm-status-pill">Upcoming</span>
-                    </div>
-                    <p class="text-secondary small mb-3">
-                        Centralized lead intake, assignment history, customer conversions, and scheduled follow-ups.
-                    </p>
                 </div>
-                <div>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-route="leads">Open Leads Shell</button>
-                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3" aria-label="Agent performance and recent activities">
+        <div class="col-12 col-xl-7">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">SalesAgent Performance Overview</h2>
+                <div id="agent-performance-container"></div>
             </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="crm-surface-card d-flex flex-column justify-content-between">
-                <div>
-                    <div class="crm-module-icon">
-                        <i class="bi bi-sliders" aria-hidden="true"></i>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 class="h6 fw-bold mb-0">Reports &amp; System Settings</h2>
-                        <span class="crm-status-pill">Upcoming</span>
-                    </div>
-                    <p class="text-secondary small mb-3">
-                        Review organization performance reports, audit activity logs, and CRM configuration.
-                    </p>
-                </div>
-                <div>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-route="settings">Open Settings Shell</button>
-                </div>
+        <div class="col-12 col-xl-5">
+            <div class="crm-surface-card">
+                <h2 class="h6 fw-bold mb-3">Recent CRM Activities</h2>
+                <div id="recent-activities-container"></div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+</div>

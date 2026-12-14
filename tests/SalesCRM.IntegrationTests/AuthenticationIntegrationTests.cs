@@ -441,19 +441,36 @@ public sealed class AuthenticationIntegrationTests : IAsyncLifetime
         var (agent1Auth, _) = await LoginAsync(client, agent1Email, agent1Password);
         var (agent2Auth, _) = await LoginAsync(client, agent2Email, agent2Password);
 
+        // Assign agent1 to manager; keep agent2 unassigned.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var agent1 = await userManager.FindByIdAsync(agent1Auth.UserId.ToString());
+            agent1!.ManagerId = managerAuth.UserId;
+            await userManager.UpdateAsync(agent1);
+        }
+
         // SalesAgent can access only resources with their own authenticated UserId, never another agent's or missing ownership.
         Assert.Equal(HttpStatusCode.OK, await GetWithTokenAsync(client, $"/api/v1/test-policies/agent-resource?assignedAgentId={agent1Auth.UserId}", agent1Auth.AccessToken));
         Assert.Equal(HttpStatusCode.Forbidden, await GetWithTokenAsync(client, $"/api/v1/test-policies/agent-resource?assignedAgentId={agent2Auth.UserId}", agent1Auth.AccessToken));
         Assert.Equal(HttpStatusCode.Forbidden, await GetWithTokenAsync(client, "/api/v1/test-policies/agent-resource", agent1Auth.AccessToken));
 
-        // Manager cannot assign SuperAdmin or Manager roles, only SalesAgent.
+        // Manager can access only resources belonging to their currently assigned SalesAgents (agent1), not unassigned agent2.
+        Assert.Equal(HttpStatusCode.OK, await GetWithTokenAsync(client, $"/api/v1/test-policies/agent-resource?assignedAgentId={agent1Auth.UserId}", managerAuth.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, await GetWithTokenAsync(client, $"/api/v1/test-policies/agent-resource?assignedAgentId={agent2Auth.UserId}", managerAuth.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, await GetWithTokenAsync(client, "/api/v1/test-policies/agent-resource", managerAuth.AccessToken));
+
+        // Manager cannot assign SuperAdmin or Manager roles, and cannot assign agents to another Manager.
         Assert.Equal(HttpStatusCode.Forbidden, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-role?targetRole={RoleNames.SuperAdmin}", managerAuth.AccessToken));
         Assert.Equal(HttpStatusCode.Forbidden, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-role?targetRole={RoleNames.Manager}", managerAuth.AccessToken));
         Assert.Equal(HttpStatusCode.OK, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-role?targetRole={RoleNames.SalesAgent}", managerAuth.AccessToken));
+        Assert.Equal(HttpStatusCode.OK, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-agent-manager?targetManagerId={managerAuth.UserId}", managerAuth.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-agent-manager?targetManagerId={Guid.NewGuid()}", managerAuth.AccessToken));
 
-        // SuperAdmin can assign Manager/SalesAgent; SalesAgent cannot call assign-role at all.
+        // SuperAdmin can assign Manager/SalesAgent; SalesAgent cannot call assign-role or assign-agent-manager.
         Assert.Equal(HttpStatusCode.OK, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-role?targetRole={RoleNames.Manager}", superAuth.AccessToken));
         Assert.Equal(HttpStatusCode.Forbidden, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-role?targetRole={RoleNames.SalesAgent}", agent1Auth.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, await PostWithTokenAsync(client, $"/api/v1/test-policies/assign-agent-manager?targetManagerId={managerAuth.UserId}", agent1Auth.AccessToken));
     }
 
     private static async Task<HttpStatusCode> PostWithTokenAsync(HttpClient client, string path, string accessToken)

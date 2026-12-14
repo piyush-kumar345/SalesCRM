@@ -40,6 +40,12 @@ if (!app.Configuration.GetValue<bool>("SkipStartupSeed"))
     using var scope = app.Services.CreateScope();
     var seeder = scope.ServiceProvider.GetRequiredService<IRoleAndAdminSeeder>();
     await seeder.SeedAsync(requireAdminsWhenMissing: app.Environment.IsProduction());
+
+    if (app.Environment.IsDevelopment())
+    {
+        var devAgentSeeder = scope.ServiceProvider.GetRequiredService<IDevTestAgentSeeder>();
+        await devAgentSeeder.SeedAsync(app.Environment.IsDevelopment());
+    }
 }
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();

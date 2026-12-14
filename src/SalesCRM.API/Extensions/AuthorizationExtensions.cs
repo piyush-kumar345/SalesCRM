@@ -14,6 +14,8 @@ public static class AuthorizationExtensions
                 policy.RequireAuthenticatedUser())
             .AddPolicy(PolicyNames.SuperAdminOnly, policy =>
                 policy.RequireRole(RoleNames.SuperAdmin))
+            .AddPolicy(PolicyNames.ManagerOnly, policy =>
+                policy.RequireRole(RoleNames.Manager))
             .AddPolicy(PolicyNames.AdminAccess, policy =>
                 policy.RequireRole(RoleNames.SuperAdmin, RoleNames.Manager))
             .AddPolicy(PolicyNames.ManagerOrSuperAdmin, policy =>

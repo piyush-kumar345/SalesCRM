@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using SalesCRM.Application.DTOs.Dashboard;
 using SalesCRM.Application.Interfaces;
 using SalesCRM.Application.Services;
 using SalesCRM.Domain.Constants;
@@ -179,42 +180,102 @@ public class AuthSecurityUnitTests
     }
 
     [Fact]
-    public void ResourceAuthorizationService_EnforcesAgentOwnershipFoundation()
+    public void ResourceAuthorizationService_EnforcesAgentAndManagerTeamIsolation()
     {
+        var managerId = Guid.NewGuid();
+        var otherManagerId = Guid.NewGuid();
         var agentId = Guid.NewGuid();
         var otherAgentId = Guid.NewGuid();
+        var hierarchyStub = new StubUserHierarchyReader();
 
-        var agentService = new ResourceAuthorizationService(new StubCurrentUserService(agentId, RoleNames.SalesAgent, true));
-        Assert.True(agentService.CanAccessAssignedResource(agentId));
-        Assert.False(agentService.CanAccessAssignedResource(otherAgentId));
-        Assert.False(agentService.CanAccessAssignedResource(null));
+        var agentService = new ResourceAuthorizationService(
+            new StubCurrentUserService(agentId, RoleNames.SalesAgent, true),
+            hierarchyStub);
+        Assert.True(agentService.CanAccessAssignedResource(agentId, managerId));
+        Assert.False(agentService.CanAccessAssignedResource(otherAgentId, managerId));
+        Assert.False(agentService.CanAccessAssignedResource(null, null));
 
-        var managerService = new ResourceAuthorizationService(new StubCurrentUserService(Guid.NewGuid(), RoleNames.Manager, true));
-        Assert.True(managerService.CanAccessAssignedResource(otherAgentId));
-        Assert.True(managerService.CanAccessAssignedResource(null));
+        var managerService = new ResourceAuthorizationService(
+            new StubCurrentUserService(managerId, RoleNames.Manager, true),
+            hierarchyStub);
+        Assert.True(managerService.CanAccessAssignedResource(agentId, managerId));
+        Assert.False(managerService.CanAccessAssignedResource(agentId, otherManagerId));
+        Assert.False(managerService.CanAccessAssignedResource(agentId, null));
+        Assert.False(managerService.CanAccessAssignedResource(null, managerId));
 
-        var unauthService = new ResourceAuthorizationService(new StubCurrentUserService(null, null, false));
-        Assert.False(unauthService.CanAccessAssignedResource(agentId));
+        var superAdminService = new ResourceAuthorizationService(
+            new StubCurrentUserService(Guid.NewGuid(), RoleNames.SuperAdmin, true),
+            hierarchyStub);
+        Assert.True(superAdminService.CanAccessAssignedResource(otherAgentId, otherManagerId));
+        Assert.True(superAdminService.CanAccessAssignedResource(null, null));
+
+        var unauthService = new ResourceAuthorizationService(
+            new StubCurrentUserService(null, null, false),
+            hierarchyStub);
+        Assert.False(unauthService.CanAccessAssignedResource(agentId, managerId));
     }
 
     [Fact]
     public void ResourceAuthorizationService_EnforcesManagerPrivilegeRestrictions()
     {
-        var superAdminService = new ResourceAuthorizationService(new StubCurrentUserService(Guid.NewGuid(), RoleNames.SuperAdmin, true));
+        var managerId = Guid.NewGuid();
+        var otherManagerId = Guid.NewGuid();
+        var hierarchyStub = new StubUserHierarchyReader();
+
+        var superAdminService = new ResourceAuthorizationService(
+            new StubCurrentUserService(Guid.NewGuid(), RoleNames.SuperAdmin, true),
+            hierarchyStub);
         Assert.True(superAdminService.CanAssignRole(RoleNames.SuperAdmin));
         Assert.True(superAdminService.CanAssignRole(RoleNames.Manager));
         Assert.True(superAdminService.CanAssignRole(RoleNames.SalesAgent));
         Assert.False(superAdminService.CanAssignRole("UnknownRole"));
+        Assert.True(superAdminService.CanAssignAgentToManager(otherManagerId));
 
-        var managerService = new ResourceAuthorizationService(new StubCurrentUserService(Guid.NewGuid(), RoleNames.Manager, true));
+        var managerService = new ResourceAuthorizationService(
+            new StubCurrentUserService(managerId, RoleNames.Manager, true),
+            hierarchyStub);
         Assert.False(managerService.CanAssignRole(RoleNames.SuperAdmin));
         Assert.False(managerService.CanAssignRole(RoleNames.Manager));
         Assert.True(managerService.CanAssignRole(RoleNames.SalesAgent));
+        Assert.True(managerService.CanAssignAgentToManager(managerId));
+        Assert.False(managerService.CanAssignAgentToManager(otherManagerId));
+        Assert.False(managerService.CanAssignAgentToManager(null));
 
-        var agentService = new ResourceAuthorizationService(new StubCurrentUserService(Guid.NewGuid(), RoleNames.SalesAgent, true));
+        var agentService = new ResourceAuthorizationService(
+            new StubCurrentUserService(Guid.NewGuid(), RoleNames.SalesAgent, true),
+            hierarchyStub);
         Assert.False(agentService.CanAssignRole(RoleNames.SalesAgent));
         Assert.False(agentService.CanAssignRole(RoleNames.Manager));
         Assert.False(agentService.CanAssignRole(RoleNames.SuperAdmin));
+        Assert.False(agentService.CanAssignAgentToManager(managerId));
+    }
+
+    [Fact]
+    public void DashboardDateRangeHelper_ParsesValidRangesAndResolvesUtcWindows()
+    {
+        Assert.True(DashboardDateRangeHelper.TryParse(null, out var defaultRange));
+        Assert.Equal(DashboardDateRange.Last30Days, defaultRange);
+
+        Assert.True(DashboardDateRangeHelper.TryParse("last7Days", out var r7));
+        Assert.Equal(DashboardDateRange.Last7Days, r7);
+
+        Assert.True(DashboardDateRangeHelper.TryParse("last90Days", out var r90));
+        Assert.Equal(DashboardDateRange.Last90Days, r90);
+
+        Assert.True(DashboardDateRangeHelper.TryParse("currentYear", out var rYtd));
+        Assert.Equal(DashboardDateRange.CurrentYear, rYtd);
+
+        Assert.False(DashboardDateRangeHelper.TryParse("allTime", out _));
+        Assert.False(DashboardDateRangeHelper.TryParse("invalid", out _));
+
+        var now = new DateTime(2026, 6, 15, 12, 0, 0, DateTimeKind.Utc);
+        var w7 = DashboardDateRangeHelper.ResolveWindow(DashboardDateRange.Last7Days, now);
+        Assert.Equal(now.AddDays(-7), w7.FromUtc);
+        Assert.Equal(now, w7.ToUtc);
+
+        var wYear = DashboardDateRangeHelper.ResolveWindow(DashboardDateRange.CurrentYear, now);
+        Assert.Equal(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), wYear.FromUtc);
+        Assert.Equal(now, wYear.ToUtc);
     }
 
     [Fact]
@@ -235,6 +296,18 @@ public class AuthSecurityUnitTests
         public string? Role => role;
         public bool IsAuthenticated => isAuthenticated;
         public bool IsInRole(string roleName) => isAuthenticated && string.Equals(role, roleName, StringComparison.Ordinal);
+    }
+
+    private sealed class StubUserHierarchyReader : IUserHierarchyReader
+    {
+        public Task<Guid?> GetAssignedAgentManagerIdAsync(Guid agentUserId, CancellationToken cancellationToken = default)
+            => Task.FromResult<Guid?>(null);
+
+        public Task<bool> IsValidActiveManagerAsync(Guid managerUserId, CancellationToken cancellationToken = default)
+            => Task.FromResult(false);
+
+        public Task<bool> IsSalesAgentAsync(Guid userId, CancellationToken cancellationToken = default)
+            => Task.FromResult(false);
     }
 
     private sealed class FakeUserStore : IUserStore<ApplicationUser>

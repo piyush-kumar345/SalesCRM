@@ -45,6 +45,8 @@ public static class DependencyInjection
 
         services.Configure<AdminSeedingOptions>(
             configuration.GetSection(AdminSeedingOptions.SectionName));
+        services.Configure<DevSeedingOptions>(
+            configuration.GetSection(DevSeedingOptions.SectionName));
 
         services.AddIdentityCore<ApplicationUser>(options =>
             {
@@ -64,10 +66,13 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IUserHierarchyReader, UserHierarchyReader>();
+        services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IRoleAndAdminSeeder, RoleAndAdminSeeder>();
+        services.AddScoped<IDevTestAgentSeeder, DevTestAgentSeeder>();
 
         return services;
     }

@@ -1,3 +1,5 @@
+import { destroyAllCharts } from "./charts.js";
+import { initializeLiveDashboard } from "./dashboardData.js";
 import { setActiveNavAndBreadcrumb } from "./layout.js";
 import { findNavItemForRole, getLandingTemplatePath } from "./navigation.js";
 
@@ -15,6 +17,7 @@ export function createRouter(user, primaryRole) {
     }
 
     async function renderRoute(routeKey) {
+        destroyAllCharts();
         hideStates();
 
         if (routeKey === "access-denied") {
@@ -85,6 +88,8 @@ export function createRouter(user, primaryRole) {
 
             hideLoading();
             containerEl.classList.remove("d-none");
+
+            initializeLiveDashboard(role);
         } catch (err) {
             hideLoading();
             showError(err?.message || "Failed to load the dashboard view.");

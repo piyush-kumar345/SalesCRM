@@ -30,9 +30,23 @@ public sealed class PolicyProbeController(IResourceAuthorizationService resource
 
     [HttpGet("agent-resource")]
     [Authorize(Policy = PolicyNames.RequireAuthenticatedUser)]
-    public IActionResult AgentResource([FromQuery] Guid? assignedAgentId)
+    public async Task<IActionResult> AgentResource(
+        [FromQuery] Guid? assignedAgentId,
+        CancellationToken cancellationToken)
     {
-        if (!resourceAuthorizationService.CanAccessAssignedResource(assignedAgentId))
+        if (!await resourceAuthorizationService.CanAccessAssignedResourceAsync(assignedAgentId, cancellationToken))
+        {
+            return Forbid();
+        }
+
+        return Ok();
+    }
+
+    [HttpPost("assign-agent-manager")]
+    [Authorize(Policy = PolicyNames.RequireAuthenticatedUser)]
+    public IActionResult AssignAgentToManager([FromQuery] Guid? targetManagerId)
+    {
+        if (!resourceAuthorizationService.CanAssignAgentToManager(targetManagerId))
         {
             return Forbid();
         }
